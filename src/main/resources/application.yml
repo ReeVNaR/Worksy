@@ -16,3 +16,13 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:}
+      expiration-seconds: ${JWT_EXPIRATION_SECONDS:1800}
+    bootstrap:
+      enabled: ${AUTH_BOOTSTRAP_ENABLED:true}
+      admin-email: ${ADMIN_INITIAL_EMAIL:}
+      admin-password: ${ADMIN_INITIAL_PASSWORD:}

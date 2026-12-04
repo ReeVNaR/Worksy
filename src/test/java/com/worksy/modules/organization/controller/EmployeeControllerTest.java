@@ -3,12 +3,17 @@ package com.worksy.modules.organization.controller;
 import com.worksy.common.exception.ConflictException;
 import com.worksy.common.exception.GlobalExceptionHandler;
 import com.worksy.common.exception.ResourceNotFoundException;
+import com.worksy.modules.auth.config.SecurityConfig;
+import com.worksy.modules.auth.security.JwtAuthenticationFilter;
 import com.worksy.modules.organization.dto.EmployeeResponse;
 import com.worksy.modules.organization.entity.EmployeeStatus;
 import com.worksy.modules.organization.service.EmployeeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -24,7 +29,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(EmployeeController.class)
+@WebMvcTest(
+        controllers = EmployeeController.class,
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = {SecurityConfig.class, JwtAuthenticationFilter.class}
+        )
+)
+@AutoConfigureMockMvc(addFilters = false)
 @Import(GlobalExceptionHandler.class)
 class EmployeeControllerTest {
 

@@ -4,6 +4,7 @@ import com.worksy.modules.organization.entity.Employee;
 import com.worksy.modules.organization.entity.EmployeeStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
@@ -14,6 +15,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
     Optional<Employee> findByEmployeeCodeIgnoreCase(String employeeCode);
 
     Optional<Employee> findByEmailIgnoreCase(String email);
+
+    @EntityGraph(attributePaths = {"role", "department", "manager"})
+    Optional<Employee> findWithRoleByEmailIgnoreCase(String email);
 
     boolean existsByEmployeeCodeIgnoreCase(String employeeCode);
 

@@ -52,6 +52,24 @@ public record CreateEmployeeRequest(
         Long roleId,
 
         @Positive(message = "Manager ID must be positive")
-        Long managerId
+        Long managerId,
+
+        @Size(min = 8, max = 100, message = "Initial password must be between 8 and 100 characters")
+        String initialPassword
 ) {
+    public CreateEmployeeRequest(
+            String employeeCode,
+            String firstName,
+            String lastName,
+            String email,
+            String jobTitle,
+            String phone,
+            EmployeeStatus status,
+            LocalDate hireDate,
+            Long departmentId,
+            Long roleId,
+            Long managerId
+    ) {
+        this(employeeCode, firstName, lastName, email, jobTitle, phone, status, hireDate, departmentId, roleId, managerId, null);
+    }
 }

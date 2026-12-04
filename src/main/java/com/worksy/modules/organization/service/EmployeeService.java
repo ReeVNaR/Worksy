@@ -19,6 +19,7 @@ import com.worksy.modules.organization.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -35,6 +36,7 @@ public class EmployeeService {
     private final DepartmentRepository departmentRepository;
     private final RoleRepository roleRepository;
     private final OrganizationMapper organizationMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public EmployeeResponse createEmployee(CreateEmployeeRequest request) {
@@ -57,6 +59,9 @@ public class EmployeeService {
                 .firstName(request.firstName().trim())
                 .lastName(request.lastName().trim())
                 .email(email)
+                .passwordHash(StringUtils.hasText(request.initialPassword())
+                        ? passwordEncoder.encode(request.initialPassword())
+                        : null)
                 .jobTitle(trimToNull(request.jobTitle()))
                 .phone(trimToNull(request.phone()))
                 .status(request.status() != null ? request.status() : EmployeeStatus.ACTIVE)

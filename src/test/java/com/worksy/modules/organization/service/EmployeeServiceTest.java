@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -52,7 +53,8 @@ class EmployeeServiceTest {
                 employeeRepository,
                 departmentRepository,
                 roleRepository,
-                new OrganizationMapper()
+                new OrganizationMapper(),
+                new BCryptPasswordEncoder()
         );
         engineering = Department.builder().name("Engineering").code("ENG").build();
         engineering.setId(1L);
