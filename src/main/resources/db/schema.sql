@@ -213,3 +213,79 @@ CREATE TABLE IF NOT EXISTS hr_requests (
     INDEX idx_hr_requests_reviewer_id (reviewer_id),
     INDEX idx_hr_requests_type_status (request_type, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    recipient_id BIGINT NOT NULL,
+    actor_id BIGINT NULL,
+    type VARCHAR(40) NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    message VARCHAR(500) NOT NULL,
+    reference_type VARCHAR(40) NULL,
+    reference_id BIGINT NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    read_at DATETIME(6) NULL,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    CONSTRAINT pk_notifications PRIMARY KEY (id),
+    CONSTRAINT fk_notifications_recipient FOREIGN KEY (recipient_id) REFERENCES employees (id) ON DELETE CASCADE,
+    CONSTRAINT fk_notifications_actor FOREIGN KEY (actor_id) REFERENCES employees (id) ON DELETE SET NULL,
+    INDEX idx_notifications_recipient_read (recipient_id, is_read, created_at),
+    INDEX idx_notifications_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS attendance_logs (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    employee_id BIGINT NOT NULL,
+    work_date DATE NOT NULL,
+    clock_in_at DATETIME(6) NOT NULL,
+    clock_out_at DATETIME(6) NULL,
+    work_mode VARCHAR(20) NOT NULL DEFAULT 'OFFICE',
+    total_minutes INT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PRESENT',
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    CONSTRAINT pk_attendance_logs PRIMARY KEY (id),
+    CONSTRAINT uk_attendance_employee_date UNIQUE (employee_id, work_date),
+    CONSTRAINT fk_attendance_employee FOREIGN KEY (employee_id) REFERENCES employees (id),
+    INDEX idx_attendance_work_date (work_date),
+    INDEX idx_attendance_employee_date (employee_id, work_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS leave_balances (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    employee_id BIGINT NOT NULL,
+    leave_type VARCHAR(20) NOT NULL,
+    year INT NOT NULL,
+    allocated_days INT NOT NULL DEFAULT 0,
+    used_days INT NOT NULL DEFAULT 0,
+    pending_days INT NOT NULL DEFAULT 0,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    CONSTRAINT pk_leave_balances PRIMARY KEY (id),
+    CONSTRAINT uk_balance_emp_type_year UNIQUE (employee_id, leave_type, year),
+    CONSTRAINT fk_leave_balances_employee FOREIGN KEY (employee_id) REFERENCES employees (id),
+    INDEX idx_leave_balances_employee_year (employee_id, year)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS leave_requests (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    employee_id BIGINT NOT NULL,
+    approver_id BIGINT NULL,
+    leave_type VARCHAR(20) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    total_days INT NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    reviewer_comment VARCHAR(500) NULL,
+    reviewed_at DATETIME(6) NULL,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    CONSTRAINT pk_leave_requests PRIMARY KEY (id),
+    CONSTRAINT fk_leave_requests_employee FOREIGN KEY (employee_id) REFERENCES employees (id),
+    CONSTRAINT fk_leave_requests_approver FOREIGN KEY (approver_id) REFERENCES employees (id) ON DELETE SET NULL,
+    INDEX idx_leave_requests_employee_status (employee_id, status),
+    INDEX idx_leave_requests_approver_status (approver_id, status),
+    INDEX idx_leave_requests_dates (employee_id, start_date, end_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

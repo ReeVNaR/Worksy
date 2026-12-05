@@ -47,6 +47,6 @@ class WorksyApplicationTests {
 			assertThat(rs.getString(1)).isEqualTo("worksy");
 		}
 
-		assertThat(entityManagerFactory.getMetamodel().getEntities()).hasSize(11);
+		assertThat(entityManagerFactory.getMetamodel().getEntities()).hasSize(15);
 	}
 }

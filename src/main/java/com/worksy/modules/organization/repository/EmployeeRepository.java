@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSpecificationExecutor<Employee> {
@@ -18,6 +20,10 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
 
     @EntityGraph(attributePaths = {"role", "department", "manager"})
     Optional<Employee> findWithRoleByEmailIgnoreCase(String email);
+
+    boolean existsByManagerId(Long managerId);
+
+    List<Employee> findByRoleNameIgnoreCaseAndStatusIn(String roleName, Collection<EmployeeStatus> statuses);
 
     boolean existsByEmployeeCodeIgnoreCase(String employeeCode);
 

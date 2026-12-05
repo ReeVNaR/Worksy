@@ -1,11 +1,15 @@
 package com.worksy;
 
+import com.worksy.modules.attendance.entity.AttendanceLog;
 import com.worksy.modules.feed.entity.Comment;
 import com.worksy.modules.feed.entity.Like;
 import com.worksy.modules.feed.entity.Post;
 import com.worksy.modules.hr.entity.HrRequest;
+import com.worksy.modules.leave.entity.LeaveBalance;
+import com.worksy.modules.leave.entity.LeaveRequest;
 import com.worksy.modules.messaging.entity.Channel;
 import com.worksy.modules.messaging.entity.Message;
+import com.worksy.modules.notifications.entity.Notification;
 import com.worksy.modules.organization.entity.Department;
 import com.worksy.modules.organization.entity.Employee;
 import com.worksy.modules.organization.entity.Role;
@@ -45,7 +49,11 @@ class JpaSchemaMappingTest {
                             Message.class,
                             Ticket.class,
                             TicketComment.class,
-                            HrRequest.class
+                            HrRequest.class,
+                            Notification.class,
+                            AttendanceLog.class,
+                            LeaveBalance.class,
+                            LeaveRequest.class
                     )
                     .buildMetadata();
 
@@ -64,7 +72,11 @@ class JpaSchemaMappingTest {
                     "messages",
                     "tickets",
                     "ticket_comments",
-                    "hr_requests"
+                    "hr_requests",
+                    "notifications",
+                    "attendance_logs",
+                    "leave_balances",
+                    "leave_requests"
             );
         } finally {
             StandardServiceRegistryBuilder.destroy(registry);

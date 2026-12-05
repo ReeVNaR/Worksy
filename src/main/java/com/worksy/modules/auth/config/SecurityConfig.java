@@ -64,6 +64,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/employees/*/status").hasAnyRole("ADMIN", "HR_MANAGER")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/auth/employees/*/password").hasAnyRole("ADMIN", "HR_MANAGER")
                         .requestMatchers("/api/v1/posts/**").authenticated()
+                        .requestMatchers("/api/v1/attendance/**", "/api/v1/leaves/**", "/api/v1/notifications/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
