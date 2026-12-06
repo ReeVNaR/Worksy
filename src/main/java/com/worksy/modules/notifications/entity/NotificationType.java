@@ -6,5 +6,7 @@ package com.worksy.modules.notifications.entity;
 public enum NotificationType {
     LEAVE_REQUESTED,
     LEAVE_REVIEWED,
+    TICKET_ASSIGNED,
+    TICKET_RESOLVED,
     GENERAL
 }

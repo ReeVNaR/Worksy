@@ -35,6 +35,7 @@ public class AuthBootstrapRunner implements ApplicationRunner {
         BASELINE_ROLES.put("ADMIN", "System administrator with full workplace access");
         BASELINE_ROLES.put("HR_MANAGER", "Human resources manager for onboarding and HR workflows");
         BASELINE_ROLES.put("DEPT_MANAGER", "Department manager");
+        BASELINE_ROLES.put("SUPPORT_AGENT", "Helpdesk support agent for ticket triage and resolution");
         BASELINE_ROLES.put("IT_SUPPORT", "Workplace and IT support agent");
         BASELINE_ROLES.put("EMPLOYEE", "Standard workplace employee");
     }
