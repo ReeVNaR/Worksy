@@ -80,6 +80,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/departments/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/roles").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/employees", "/api/v1/employees/*").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/employees").hasAnyRole("ADMIN", "HR_MANAGER")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/employees/*").hasAnyRole("ADMIN", "HR_MANAGER")

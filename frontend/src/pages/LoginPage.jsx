@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { LogIn } from 'lucide-react';
+import { Activity, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { statusBadgeClass } from '../utils/formatters';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, health } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -25,12 +26,20 @@ export default function LoginPage() {
   return (
     <div className="login-wrapper">
       <div className="card login-card stack">
-        <div className="row">
-          <div className="brand-mark" style={{ color: '#fff' }}>W</div>
-          <div>
-            <h1 style={{ margin: 0, fontSize: '1.35rem' }}>Worksy</h1>
-            <div className="muted">Internal Social & Operations Hub</div>
+        <div className="space-between">
+          <div className="row">
+            <div className="brand-mark" style={{ color: '#fff' }}>W</div>
+            <div>
+              <h1 style={{ margin: 0, fontSize: '1.35rem' }}>Worksy</h1>
+              <div className="muted">Internal Social & Operations Hub</div>
+            </div>
           </div>
+          {health && (
+            <span className={`badge ${statusBadgeClass(health.status)}`}>
+              <Activity size={12} style={{ marginRight: 4 }} />
+              {health.status}
+            </span>
+          )}
         </div>
 
         {error && <div className="alert-error">{error}</div>}
@@ -70,7 +79,7 @@ export default function LoginPage() {
 
         <div className="muted" style={{ fontSize: '0.8rem', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
           Running with <code>demo</code> profile? Try <code>alex@worksy.local</code>,{' '}
-          <code>hr@worksy.local</code>, or <code>agent@worksy.local</code>.
+          <code>hr@worksy.local</code>, <code>agent@worksy.local</code>, or <code>admin@worksy.local</code>.
         </div>
       </div>
     </div>

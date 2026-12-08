@@ -19,6 +19,17 @@ export function setStoredToken(token) {
   }
 }
 
+export function buildQuery(params = {}) {
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      search.set(key, String(value));
+    }
+  });
+  const qs = search.toString();
+  return qs ? `?${qs}` : '';
+}
+
 export async function apiRequest(path, options = {}) {
   const token = getStoredToken();
   const headers = {
@@ -33,7 +44,14 @@ export async function apiRequest(path, options = {}) {
   });
 
   const text = await response.text();
-  const payload = text ? JSON.parse(text) : null;
+  let payload = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = { message: text };
+    }
+  }
 
   if (!response.ok) {
     if (response.status === 401 && unauthorizedHandler && path !== '/api/v1/auth/login') {
@@ -52,3 +70,14 @@ export async function apiRequest(path, options = {}) {
     ? payload.data
     : payload;
 }
+
+export const api = {
+  get: (path, params) => apiRequest(`${path}${buildQuery(params)}`),
+  post: (path, body) =>
+    apiRequest(path, { method: 'POST', body: body !== undefined ? JSON.stringify(body) : undefined }),
+  put: (path, body) =>
+    apiRequest(path, { method: 'PUT', body: body !== undefined ? JSON.stringify(body) : undefined }),
+  patch: (path, body) =>
+    apiRequest(path, { method: 'PATCH', body: body !== undefined ? JSON.stringify(body) : undefined }),
+  del: (path) => apiRequest(path, { method: 'DELETE' }),
+};

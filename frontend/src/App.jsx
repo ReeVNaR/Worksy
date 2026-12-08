@@ -1,26 +1,43 @@
 import { useState } from 'react';
-import { Briefcase, Home, LogOut, Users } from 'lucide-react';
+import {
+  CalendarCheck,
+  ClipboardList,
+  LifeBuoy,
+  LogOut,
+  MessageSquare,
+  Newspaper,
+  UserCircle,
+  Users,
+} from 'lucide-react';
 import NotificationsBell from './components/NotificationsBell';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { useAuth } from './context/AuthContext';
+import AttendanceLeavePage from './pages/AttendanceLeavePage';
 import DirectoryPage from './pages/DirectoryPage';
 import FeedPage from './pages/FeedPage';
+import HrRequestsPage from './pages/HrRequestsPage';
 import LoginPage from './pages/LoginPage';
-import WorkspacePage from './pages/WorkspacePage';
+import MessagingPage from './pages/MessagingPage';
+import ProfilePage from './pages/ProfilePage';
+import TicketingPage from './pages/TicketingPage';
 
 const NAV_ITEMS = [
-  { id: 'feed', label: 'Social Feed', icon: Home },
+  { id: 'feed', label: 'Social Feed', icon: Newspaper },
   { id: 'directory', label: 'Directory', icon: Users },
-  { id: 'workspace', label: 'Work Hub', icon: Briefcase },
+  { id: 'attendance', label: 'Attendance & Leave', icon: CalendarCheck },
+  { id: 'tickets', label: 'Helpdesk Tickets', icon: LifeBuoy },
+  { id: 'hr', label: 'HR Requests', icon: ClipboardList },
+  { id: 'messages', label: 'Messages', icon: MessageSquare },
+  { id: 'profile', label: 'My Profile', icon: UserCircle },
 ];
 
-function Shell() {
+export default function App() {
   const { user, loading, logout } = useAuth();
-  const [activePage, setActivePage] = useState('feed');
+  const [page, setPage] = useState('feed');
 
   if (loading) {
     return (
       <div className="login-wrapper">
-        <div className="card">Loading Worksy...</div>
+        <div className="card">Loading Worksy workspace...</div>
       </div>
     );
   }
@@ -29,7 +46,7 @@ function Shell() {
     return <LoginPage />;
   }
 
-  const currentItem = NAV_ITEMS.find((item) => item.id === activePage) || NAV_ITEMS[0];
+  const activeNav = NAV_ITEMS.find((item) => item.id === page) || NAV_ITEMS[0];
 
   return (
     <div className="app-shell">
@@ -39,34 +56,35 @@ function Shell() {
           <span>Worksy</span>
         </div>
 
-        <nav className="nav-list">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`nav-btn ${activePage === item.id ? 'active' : ''}`}
-                onClick={() => setActivePage(item.id)}
-              >
-                <Icon size={17} />
-                {item.label}
-              </button>
-            );
-          })}
+        <nav className="nav-list" aria-label="Main Navigation">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`nav-btn ${page === id ? 'active' : ''}`}
+              onClick={() => setPage(id)}
+            >
+              <Icon size={17} />
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
 
-        <div className="sidebar-footer">
-          <div style={{ fontWeight: 600, color: '#fff' }}>{user.firstName} {user.lastName}</div>
-          <div style={{ color: '#94a3b8', fontSize: '0.78rem' }}>{user.role?.name} · {user.department?.code}</div>
+        <div className="sidebar-footer stack" style={{ gap: '6px' }}>
+          <div style={{ fontWeight: 600, color: '#fff' }}>
+            {user.firstName} {user.lastName}
+          </div>
+          <div style={{ color: '#94a3b8' }}>{user.jobTitle}</div>
+          <div style={{ color: '#94a3b8', fontSize: '0.78rem' }}>
+            {user.department?.code} · {user.role?.name}
+          </div>
         </div>
       </aside>
 
       <div className="main-area">
         <header className="topbar">
-          <h2 className="topbar-title">{currentItem.label}</h2>
+          <h1 className="topbar-title">{activeNav.label}</h1>
           <div className="topbar-actions">
-            <span className="badge badge-primary">{user.role?.name}</span>
             <NotificationsBell />
             <button type="button" className="btn btn-secondary" onClick={logout}>
               <LogOut size={15} />
@@ -76,19 +94,15 @@ function Shell() {
         </header>
 
         <main className="content">
-          {activePage === 'feed' && <FeedPage />}
-          {activePage === 'directory' && <DirectoryPage />}
-          {activePage === 'workspace' && <WorkspacePage />}
+          {page === 'feed' && <FeedPage />}
+          {page === 'directory' && <DirectoryPage />}
+          {page === 'attendance' && <AttendanceLeavePage />}
+          {page === 'tickets' && <TicketingPage />}
+          {page === 'hr' && <HrRequestsPage />}
+          {page === 'messages' && <MessagingPage />}
+          {page === 'profile' && <ProfilePage />}
         </main>
       </div>
     </div>
-  );
-}
-
-export default function App() {
-  return (
-    <AuthProvider>
-      <Shell />
-    </AuthProvider>
   );
 }

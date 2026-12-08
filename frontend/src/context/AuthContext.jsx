@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { authApi } from '../api/authApi';
 import {
-  apiRequest,
   getStoredToken,
   setStoredToken,
   setUnauthorizedHandler,
@@ -11,12 +11,31 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(getStoredToken()));
+  const [health, setHealth] = useState(null);
+
+  async function refreshHealth() {
+    try {
+      const status = await authApi.getHealth();
+      setHealth(status);
+      return status;
+    } catch {
+      setHealth({ status: 'DOWN', service: 'worksy' });
+      return null;
+    }
+  }
+
+  async function refreshProfile() {
+    const profile = await authApi.getMe();
+    setUser(profile);
+    return profile;
+  }
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
       setStoredToken(null);
       setUser(null);
     });
+    refreshHealth();
   }, []);
 
   useEffect(() => {
@@ -26,7 +45,8 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    apiRequest('/api/v1/auth/me')
+    authApi
+      .getMe()
       .then((profile) => setUser(profile))
       .catch(() => {
         setStoredToken(null);
@@ -36,19 +56,17 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(email, password) {
-    const authData = await apiRequest('/api/v1/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
+    const authData = await authApi.login({ email, password });
     setStoredToken(authData.accessToken);
     setUser(authData.employee);
+    refreshHealth();
     return authData.employee;
   }
 
   async function logout() {
     try {
       if (getStoredToken()) {
-        await apiRequest('/api/v1/auth/logout', { method: 'POST' });
+        await authApi.logout();
       }
     } catch {
       // Clear local session even if token already expired
@@ -59,7 +77,9 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, health, login, logout, refreshProfile, refreshHealth }}
+    >
       {children}
     </AuthContext.Provider>
   );

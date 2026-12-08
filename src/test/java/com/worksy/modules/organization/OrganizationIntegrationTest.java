@@ -242,6 +242,10 @@ class OrganizationIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.code").value("HR_TEST"))
                 .andExpect(jsonPath("$.data.employeeCount").value(1));
+
+        mockMvc.perform(get("/api/v1/roles"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[?(@.name=='ROLE_TEST_EMP')]").isNotEmpty());
     }
 
     @Test
